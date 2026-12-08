@@ -6,7 +6,7 @@ TOKEN = os.environ.get("BOT_TOKEN")
 bot = telebot.TeleBot(TOKEN)
 
 # دلته خپل اعلان ولیکئ
-MY_AD = "\n\n📢 زموږ چینل سبسکرایب کړئ: @YourChannel"
+MY_AD = "\n\n📢 زموږ چینل سبسکرایب کړئ: @Prompt1ai _ @Hjiehsan "
 
 @bot.message_handler(commands=['start'])
 def start(message):
