@@ -21,21 +21,31 @@ MY_AD = "\n\n📢 زموږ چینل سبسکرایب کړئ: @Prompt1ai _ @Hjieh
 
 @bot.message_handler(commands=['start'])
 def start(message):
-    bot.reply_to(message, "سلام! د ویډیو لینک راولېږئ ترڅو یې درته ډاونلوډ کړم." + MY_AD)
+    bot.reply_to(message, "سلام! د ویډیو لینک راولېږئ ترڅو هم یې ویډیو او هم یې آډیو (سندره) درته ډاونلوډ کړم." + MY_AD)
 
 @bot.message_handler(func=lambda message: True)
-def download_video(message):
+def download_media(message):
     url = message.text
     if "http" not in url:
         return
-    msg = bot.reply_to(message, "لږ صبر وکړئ، ویډیو ډاونلوډ کېږي...")
+    msg = bot.reply_to(message, "لږ صبر وکړئ، ویډیو او آډیو چمتو کېږي...")
     try:
-        ydl_opts = {'format': 'best[ext=mp4]', 'outtmpl': 'video.mp4'}
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        # ۱. د ویډیو ډاونلوډول
+        ydl_opts_vid = {'format': 'best[ext=mp4]', 'outtmpl': 'video.mp4'}
+        with yt_dlp.YoutubeDL(ydl_opts_vid) as ydl:
             ydl.download([url])
         with open('video.mp4', 'rb') as video:
-            bot.send_video(message.chat.id, video, caption="ستاسو ویډیو چمتو ده!" + MY_AD)
+            bot.send_video(message.chat.id, video, caption="🎬 ستاسو ویډیو چمتو ده!" + MY_AD)
         os.remove('video.mp4')
+
+        # ۲. د آډیو (سندرې) ډاونلوډول
+        ydl_opts_aud = {'format': 'bestaudio/best', 'outtmpl': 'audio.mp3'}
+        with yt_dlp.YoutubeDL(ydl_opts_aud) as ydl:
+            ydl.download([url])
+        with open('audio.mp3', 'rb') as audio:
+            bot.send_audio(message.chat.id, audio, caption="🎵 ستاسو آډیو چمتو ده!" + MY_AD)
+        os.remove('audio.mp3')
+
         bot.delete_message(message.chat.id, msg.message_id)
     except Exception as e:
         bot.edit_message_text("بښنه غواړم، دا لینک ډاونلوډ نشو.", message.chat.id, msg.message_id)
