@@ -1,0 +1,32 @@
+import os
+import telebot
+import yt_dlp
+
+TOKEN = os.environ.get("BOT_TOKEN")
+bot = telebot.TeleBot(TOKEN)
+
+# دلته خپل اعلان ولیکئ
+MY_AD = "\n\n📢 زموږ چینل سبسکرایب کړئ: @YourChannel"
+
+@bot.message_handler(commands=['start'])
+def start(message):
+    bot.reply_to(message, "سلام! د ویډیو لینک راولېږئ ترڅو یې درته ډاونلوډ کړم." + MY_AD)
+
+@bot.message_handler(func=lambda message: True)
+def download_video(message):
+    url = message.text
+    if "http" not in url:
+        return
+    msg = bot.reply_to(message, "لږ صبر وکړئ، ویډیو ډاونلوډ کېږي...")
+    try:
+        ydl_opts = {'format': 'best[ext=mp4]', 'outtmpl': 'video.mp4'}
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            ydl.download([url])
+        with open('video.mp4', 'rb') as video:
+            bot.send_video(message.chat.id, video, caption="ستاسو ویډیو چمتو ده!" + MY_AD)
+        os.remove('video.mp4')
+        bot.delete_message(message.chat.id, msg.message_id)
+    except Exception as e:
+        bot.edit_message_text("بښنه غواړم، دا لینک ډاونلوډ نشو.", message.chat.id, msg.message_id)
+
+bot.infinity_polling()
