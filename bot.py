@@ -1,12 +1,23 @@
 import os
+import threading
+from flask import Flask
 import telebot
 import yt_dlp
+
+app = Flask(__name__)
+
+@app.route('/')
+def home():
+    return "Bot is running 24/7!"
+
+def run_web():
+    port = int(os.environ.get("PORT", 10000))
+    app.run(host="0.0.0.0", port=port)
 
 TOKEN = os.environ.get("BOT_TOKEN")
 bot = telebot.TeleBot(TOKEN)
 
-# دلته خپل اعلان ولیکئ
-MY_AD = "\n\n📢 زموږ چینل سبسکرایب کړئ: @Prompt1ai _ @Hjiehsan "
+MY_AD = "\n\n📢 زموږ چینل سبسکرایب کړئ: @Prompt1ai _ @Hjiehsan"
 
 @bot.message_handler(commands=['start'])
 def start(message):
@@ -29,4 +40,6 @@ def download_video(message):
     except Exception as e:
         bot.edit_message_text("بښنه غواړم، دا لینک ډاونلوډ نشو.", message.chat.id, msg.message_id)
 
-bot.infinity_polling()
+if __name__ == "__main__":
+    threading.Thread(target=run_web).start()
+    bot.infinity_polling()
